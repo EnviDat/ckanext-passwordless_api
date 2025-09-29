@@ -1,8 +1,11 @@
-## 1.1.10 (2025-09-26)
+## 1.1.11 (2025-09-29)
 - This version is compatible with **CKAN version 2.11.3**
+### Refactor
+- error handling for anonymous user 
 
+## 1.1.10 (2025-09-26)
 ### Fix
-- improve error handling for AnonymousUser 
+- improve error handling for anonymous user 
 
 ## 1.1.9 (2025-09-25)
 
