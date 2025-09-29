@@ -256,7 +256,7 @@ def revoke_api_token_no_auth(
     """Revoke API token for a user, without requiring auth.
 
     Useful for when user API token has expired already, but they wish to check
-    if revokation is possible (i.e. during logout - revoke if possible).
+    if revocation is possible (i.e. during logout - revoke if possible).
 
     Args:
         context (Context): CKAN context, including user.
@@ -268,19 +268,16 @@ def revoke_api_token_no_auth(
     """
     log.debug("Revoking API token if present.")
 
-    user_id = None
-
     # User cookie / logged in
     if (user := context.get("user", "")) != "":
         log.debug("User ID extracted from context user key")
         user_id = user
     elif user := context.get("auth_user_obj", None):
-        # Handle AnonymousUser in CKAN 2.10
-        if user.id == "":
+        if not hasattr(user, "id") or user.id == "":
             return {
                 "message": "API token is invalid or missing from Authorization header",
             }
-        if user.name != "":
+        else:
             log.debug("User ID extracted from context auth_user_obj key")
             user_id = user.id
 
@@ -309,10 +306,9 @@ def revoke_api_token_no_auth(
             return {"message": "failed"}
 
     # Renew with 1 second expiry
-    if user_id:
-        api_token = util.renew_main_token(user_id, 1, 60)
-        if api_token:
-            return {"message": "success"}
+    api_token = util.renew_main_token(user_id, 1, 60)
+    if api_token:
+        return {"message": "success"}
 
     return {"message": "failed"}
 
