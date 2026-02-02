@@ -33,7 +33,7 @@ def get_user_from_email(email: str):
     email = email.lower()
     log.debug(f"Getting user id for email: {email}")
 
-    # Workaround as action user_list requires sysadmin priviledge
+    # Workaround as action user_list requires sysadmin privilege
     # to return emails (email_hash is returned otherwise, with no matches)
     # action user_show also doesn't return the reset_key...
     # by_email returns .first() item
@@ -47,70 +47,14 @@ def get_user_from_email(email: str):
     return None
 
 
-def get_new_username(email: str):
-    """Generate a new username and check does not exist."""
-    email = email.lower()
-
-    anonymous_usernames = bool(
-        load_json(config.get("passwordless_api.anonymous_usernames", "false"))
-    )
-    domain_exceptions = config.get("passwordless_api.anonymous_domain_exceptions", "")
-
-    username = (
-        generate_user_name(email)
-        if not anonymous_usernames
-        else (
-            generate_user_name(email)
-            if not domain_exceptions or email.endswith(tuple(domain_exceptions))
-            else str(uuid4())
-        )
-    )
-
-    offset = 0
-    while offset < 100000:
-        try:
-            toolkit.get_action("user_show")(
-                context={"ignore_auth": True},
-                data_dict={"id": username},
-            )
-            log.debug(f"User creation: {username} exists. Attempting next...")
-        except logic.NotFound:
-            log.debug(f"User creation: {username} does not exist. Creating...")
-            return username
-        offset += 1
-        username = generate_user_name(email, offset)
-    return None
-
-
-def generate_user_name(email: str, offset: int = 0):
-    """Generate a user name for the given email address.
-
-    Offset should be unique.
-    """
-    # unique_num = datetime.datetime.now().strftime('%Y%m%d%H%M%S%f')
-    max_len = 99
-    username = email.lower().replace("@", "-").replace(".", "_")[0:max_len]
-
-    if offset > 0:
-        str_offset = "_" + str(offset)
-        username = username[: (max_len - len(str_offset))]
-        username += str_offset
-    return username
+def generate_uuid():
+    """Generate a random UUID."""
+    return str(uuid4())
 
 
 def generate_user_fullname(email: str):
     """Generate fullname from a given email address."""
-    # FIXME: Generate a better user name, based on the email, but still making
-    # sure it's unique.
-    # return str(uuid4())
     return email.split("@")[0].replace(".", " ").title()
-
-
-def generate_password():
-    """Generate a random password."""
-    # FIXME: Replace this with a better way of generating passwords, or enable
-    # users without passwords in CKAN.
-    return str(uuid4())
 
 
 def renew_main_token(user_id: str, expiry: int, units: int):

@@ -99,8 +99,8 @@ def _create_user(email):
         data_dict = {
             "email": email.lower(),
             "fullname": util.generate_user_fullname(email),
-            "name": util.get_new_username(email),
-            "password": util.generate_password(),
+            "name": util.generate_uuid(),
+            "password": util.generate_uuid(),
         }
         user_dict = toolkit.get_action("user_create")(
             context={"ignore_auth": True}, data_dict=data_dict
